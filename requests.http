@@ -1,0 +1,27 @@
+### Listar todos
+GET http://localhost:8080/api/users
+
+### Filtrar por nombre y paginar (@RequestParam)
+GET http://localhost:8080/api/users?name=an&page=0&size=5
+
+### Obtener uno (@PathVariable)
+GET http://localhost:8080/api/users/1
+
+### Crear (@RequestBody)
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{ "name": "Pedro", "email": "pedro@mail.com" }
+
+### Actualizar (@PathVariable + @RequestBody)
+PUT http://localhost:8080/api/users/1
+Content-Type: application/json
+
+{ "name": "Ana María", "email": "ana.maria@mail.com" }
+
+### Borrar
+DELETE http://localhost:8080/api/users/2
+
+### Cabecera (@RequestHeader)
+GET http://localhost:8080/api/users/me
+X-User-Id: 1
