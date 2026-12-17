@@ -6,8 +6,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Repaso 01: GET, POST, PUT, DELETE y paso de parámetros.
@@ -42,42 +42,49 @@ public class UserController {
 
     // GET /api/users/1  -> @PathVariable
     @GetMapping("/{id}")
-    public ResponseEntity<User> get(@PathVariable Long id) {
+    public User get(@PathVariable Long id) {
         User user = users.get(id);
-        return user == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(user);
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        return user;
     }
 
     // POST /api/users  + body JSON -> @RequestBody, responde 201
     @PostMapping
-    public ResponseEntity<User> create(@RequestBody UserDTO dto) {
-        User created = save(dto.name(), dto.email());
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    @ResponseStatus(HttpStatus.CREATED)
+    public User create(@RequestBody UserDTO dto) {
+        return save(dto.name(), dto.email());
     }
 
     // PUT /api/users/1 + body JSON -> @PathVariable (qué) + @RequestBody (datos nuevos)
     @PutMapping("/{id}")
-    public ResponseEntity<User> update(@PathVariable Long id, @RequestBody UserDTO dto) {
+    public User update(@PathVariable Long id, @RequestBody UserDTO dto) {
         if (!users.containsKey(id)) {
-            return ResponseEntity.notFound().build();
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         User updated = new User(id, dto.name(), dto.email());
         users.put(id, updated);
-        return ResponseEntity.ok(updated);
+        return updated;
     }
 
     // DELETE /api/users/1 -> 204 sin cuerpo
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        return users.remove(id) == null
-                ? ResponseEntity.notFound().build()
-                : ResponseEntity.noContent().build();
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        if (users.remove(id) == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
     }
 
     // GET /api/users/me  con cabecera X-User-Id -> @RequestHeader
     @GetMapping("/me")
-    public ResponseEntity<User> me(@RequestHeader("X-User-Id") Long userId) {
+    public User me(@RequestHeader("X-User-Id") Long userId) {
         User user = users.get(userId);
-        return user == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(user);
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        return user;
     }
 
     private User save(String name, String email) {
